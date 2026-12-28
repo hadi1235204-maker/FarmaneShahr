@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2c">
+<title>فرمانروای شهر | نسخه گرافیکی</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2c;color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
+header{padding:16px;text-align:center;background:linear-gradient(120deg,#143e65,#177b70)}
+h1{margin:0;font-size:24px}header p{font-size:12px;margin:6px 0 0;color:#d7f4ec}
+main{max-width:780px;margin:auto;padding:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.stat,.panel{background:#1b2b42;border:1px solid #354d6b;border-radius:14px;padding:10px}
+.stat small{display:block;color:#aebfd3;font-size:10px;margin-bottom:4px}.stat b{font-size:17px}
+.map{position:relative;overflow:hidden;padding:12px;border:3px solid #536e58;border-radius:17px;background:
+linear-gradient(90deg,transparent 47%,#d7cba5 47% 53%,transparent 53%),
+linear-gradient(transparent 47%,#d7cba5 47% 53%,transparent 53%),
+repeating-linear-gradient(0deg,#8cbd72 0 48px,#83b66b 48px 52px);
+box-shadow:inset 0 0 0 2px #c5e39b}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
+.plot{min-height:102px;border:1px solid #d6e8b9;border-radius:12px;background:linear-gradient(145deg,#b9db91,#82b96d);color:#18351e;display:flex;flex-direction:column;justify-content:center;align-items:center;font:12px Tahoma;box-shadow:0 3px 0 #567d4a;cursor:pointer}
+.plot strong{font-size:35px;filter:drop-shadow(1px 2px 1px #567)}.plot span{font-size:10px;margin-top:3px}
+.plot.empty{background:linear-gradient(145deg,#c7e4a4,#a4cf7d);border:2px dashed #608951}
+.plot.selected{outline:3px solid #ffd166;transform:translateY(-2px)}
+.panel{margin-top:11px}.panel h2{font-size:16px;margin:0 0 9px}
+.tabs,.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.tabs{grid-template-columns:repeat(4,1fr);margin:10px 0}
+button{border:0;border-radius:10px;padding:11px 7px;background:#287e70;color:white;font:bold 12px Tahoma;cursor:pointer}
+button:active{transform:scale(.98)}button:disabled{opacity:.4}
+button small{display:block;font-weight:normal;color:#d8f4ed;font-size:10px;margin-top:4px}
+.secondary{background:#3a526e}.gold{background:#98701e}
+#notice{min-height:19px;color:#ffd166;font-size:12px;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #34465d;font-size:12px}
+.row:last-child{border:0}.hidden{display:none}.muted{color:#aebfd3;font-size:11px}
+.progress{height:7px;background:#354b65;border-radius:8px;overflow:hidden;margin:6px 0}.progress i{display:block;height:100%;background:#4ec9a4}
+@keyframes pop{0%{transform:scale(.5);opacity:.2}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.built{animation:pop .35s ease-out}
+footer{text-align:center;color:#8da0b8;font-size:10px;padding:14px}
+@media(max-width:390px){.stat b{font-size:14px}.plot{min-height:85px}.plot strong{font-size:29px}.tabs{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><h1>🏙️ فرمانروای شهر</h1><p>شهر خودت را بساز؛ از یک روستا تا یک کلان‌شهر!</p></header>
+<main>
+<div class="stats">
+<div class="stat"><small>💰 خزانه</small><b id="coins">500</b></div>
+<div class="stat"><small>👨‍👩‍👧 جمعیت</small><b id="people">0</b></div>
+<div class="stat"><small>⭐ سطح شهر</small><b id="level">1</b></div>
+<div class="stat"><small>🏆 امتیاز</small><b id="score">0</b></div>
+</div>
+<div class="map"><div class="grid" id="grid"></div></div>
+<div class="tabs">
+<button onclick="tab('build')">🏗️ ساخت</button><button class="secondary" onclick="tab('missions')">🎯 مأموریت</button>
+<button class="secondary" onclick="tab('upgrade')">⚙️ ارتقا</button><button class="secondary" onclick="tab('report')">📊 آمار</button>
+</div>
+<section class="panel" id="build">
+<h2>🏗️ ساختمان‌سازی <span class="muted" id="selectedText">— زمین ۱ انتخاب شده</span></h2>
+<div class="actions">
+<button onclick="build('home')">🏠 خانه<small>۱۰۰ سکه · ۵ نفر</small></button>
+<button onclick="build('shop')">🏪 فروشگاه<small>۱۵۰ سکه · درآمد ۱۸</small></button>
+<button onclick="build('park')">🌳 پارک<small>۱۲۰ سکه · امتیاز بیشتر</small></button>
+<button onclick="build('factory')">🏭 کارخانه<small>۲۰۰ سکه · درآمد ۳۰</small></button>
+<button onclick="build('school')">🏫 مدرسه<small>۲۴۰ سکه · ۳ نفر</small></button>
+<button onclick="build('hospital')">🏥 بیمارستان<small>۲۸۰ سکه · ۲ نفر</small></button>
+</div>
+<div class="row"><span>🧱 گسترش شهر و خرید زمین</span><button class="gold" onclick="expand()">۲۵۰ سکه</button></div>
+</section>
+<section class="panel hidden" id="missions"><h2>🎯 مأموریت‌ها</h2><div id="missionList"></div></section>
+<section class="panel hidden" id="upgrade">
+<h2>⚙️ ارتقای شهر</h2>
+<div class="row"><span>💼 اداره شهر — افزایش درآمد</span><button onclick="upgrade('office')">ارتقا · <b id="oc">300</b></button></div>
+<div class="row"><span>🌳 فضای سبز — امتیاز بیشتر</span><button onclick="upgrade('green')">ارتقا · <b id="gc">250</b></button></div>
+<div class="row"><span>🏘️ خدمات شهری — جمعیت بیشتر</span><button onclick="upgrade('service')">ارتقا · <b id="sc">350</b></button></div>
+</section>
+<section class="panel hidden" id="report"><h2>📊 گزارش شهر</h2><div id="reportData"></div></section>
+<section class="panel">
+<h2>🏦 مدیریت خزانه</h2><div class="actions">
+<button onclick="collect()">💵 دریافت درآمد<small>از ساختمان‌های شهر</small></button>
+<button class="secondary" onclick="gift()">🎁 هدیه روزانه<small>۱۰۰ سکه</small></button>
+<button class="secondary" onclick="save()">💾 ذخیره بازی<small>روی همین دستگاه</small></button>
+<button class="secondary" onclick="reset()">🔄 شروع دوباره<small>از اول بازی کن</small></button>
+</div><div id="notice"></div>
+</section>
+</main><footer>نسخه گرافیکی آزمایشی · تمام سکه‌ها مجازی هستند.</footer>
+<script>
+const B={
+home:{n:'خانه',e:'🏠',c:100,p:5,i:5,s:10},shop:{n:'فروشگاه',e:'🏪',c:150,p:1,i:18,s:18},
+park:{n:'پارک',e:'🌳',c:120,p:0,i:2,s:20},factory:{n:'کارخانه',e:'🏭',c:200,p:2,i:30,s:16},
+school:{n:'مدرسه',e:'🏫',c:240,p:3,i:8,s:30},hospital:{n:'بیمارستان',e:'🏥',c:280,p:2,i:10,s:35}};
+let S={coins:500,plots:Array(9).fill(null),people:0,level:1,office:0,green:0,service:0,earned:0,lastGift:'',done:[],sel:0};
+const missions=[
+['a','اولین خانه را بساز',1,100,s=>s.plots.filter(x=>x==='home').length],
+['b','سه ساختمان بساز',3,150,s=>s.plots.filter(Boolean).length],
+['c','جمعیت را به ۱۰ نفر برسان',10,200,s=>s.people],
+['d','یک مدرسه یا بیمارستان بساز',1,250,s=>s.plots.filter(x=>x==='school'||x==='hospital').length]];
+function inc(){return Math.floor(S.plots.reduce((a,x)=>a+(x?B[x].i:0),0)*(1+S.office*.25))}
+function score(){return S.plots.reduce((a,x)=>a+(x?B[x].s:0),0)+S.green*25+S.office*10+S.service*10}
+function say(t){document.getElementById('notice').textContent=t}
+function render(){
+ coins.textContent=S.coins;people.textContent=S.people;level.textContent=S.level;scoreEl.textContent=score();
+ grid.innerHTML='';S.plots.forEach((x,i)=>{let b=document.createElement('button');b.className='plot '+(x?'':'empty')+(S.sel===i?' selected':'');b.innerHTML=x?`<strong>${B[x].e}</strong>${B[x].n}<span>زمین ${i+1}</span>`:`<strong>＋</strong>زمین خالی<span>برای انتخاب بزن</span>`;b.onclick=()=>{S.sel=i;render()};grid.appendChild(b)});
+ selectedText.textContent='— زمین '+(S.sel+1)+' انتخاب شده';
+ oc.textContent=300+S.office*250;gc.textContent=250+S.green*220;sc.textContent=350+S.service*280;
+ reportData.innerHTML=`<div class="row"><span>تعداد ساختمان‌ها</span><b>${S.plots.filter(Boolean).length}</b></div><div class="row"><span>درآمد هر بار</span><b>${inc()} سکه</b></div><div class="row"><span>کل درآمد دریافت‌شده</span><b>${S.earned}</b></div><div class="row"><span>امتیاز شهر</span><b>${score()}</b></div>`;
+ missionRender();
+}
+const coins=document.getElementById('coins'),people=document.getElementById('people'),level=document.getElementById('level'),scoreEl=document.getElementById('score'),grid=document.getElementById('grid'),selectedText=document.getElementById('selectedText'),reportData=document.getElementById('reportData');
+function build(k){let d=B[k];if(S.plots[S.sel])return say('این زمین پر است؛ یک زمین خالی انتخاب کن.');if(S.coins<d.c)return say('سکه کافی نداری؛ درآمد جمع کن.');S.coins-=d.c;S.plots[S.sel]=k;S.people+=d.p+(k==='home'?S.service:0);S.level=1+Math.floor(S.plots.filter(Boolean).length/3);render();grid.children[S.sel].classList.add('built');say(d.n+' با موفقیت ساخته شد!');saveSilent()}
+function collect(){let n=inc();if(!n)return say('اول یک ساختمان بساز!');S.coins+=n;S.earned+=n;render();say(n+' سکه به خزانه اضافه شد.');saveSilent()}
+function expand(){if(S.coins<250)return say('برای خرید زمین ۲۵۰ سکه لازم داری.');S.coins-=250;S.plots.push(null);S.sel=S.plots.length-1;render();say('زمین تازه خریداری شد!');saveSilent()}
+function upgrade(k){let c={office:300+S.office*250,green:250+S.green*220,service:350+S.service*280}[k];if(S.coins<c)return say('سکه کافی نیست.');S.coins-=c;S[k]++;if(k==='service')S.people+=S.plots.filter(x=>x==='home').length;render();say('شهر ارتقا پیدا کرد!');saveSilent()}
+function missionRender(){missionList.innerHTML='';missions.forEach(m=>{let v=Math.min(m[2],m[4](S)),done=S.done.includes(m[0]),d=document.createElement('div');d.style.margin='9px 0';d.innerHTML=`<b>${m[1]}</b><span style="float:left;color:#ffd166">${done?'انجام شد':v+'/'+m[2]}</span><div class="progress"><i style="width:${v/m[2]*100}%"></i></div><div class="row"><span class="muted">جایزه ${m[3]} سکه</span><button ${done||v<m[2]?'disabled':''}>دریافت جایزه</button></div>`;d.querySelector('button').onclick=()=>{S.done.push(m[0]);S.coins+=m[3];render();say('جایزه دریافت شد!');saveSilent()};missionList.appendChild(d)})}
+function tab(id){['build','missions','upgrade','report'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function gift(){let d=new Date().toDateString();if(S.lastGift===d)return say('هدیه امروز را گرفتی؛ فردا دوباره بیا.');S.lastGift=d;S.coins+=100;render();say('۱۰۰ سکه هدیه گرفتی!');saveSilent()}
+function saveSilent(){try{localStorage.setItem('farmaneShahrV3',JSON.stringify(S))}catch(e){}}
+function save(){saveSilent();say('پیشرفت بازی ذخیره شد.')}
+function reset(){if(confirm('از اول شروع کنیم؟ پیشرفت فعلی پاک می‌شود.')){S={coins:500,plots:Array(9).fill(null),people:0,level:1,office:0,green:0,service:0,earned:0,lastGift:'',done:[],sel:0};render();saveSilent();say('شهر جدید آماده است!')}}
+function missionRender(){let el=document.getElementById('missionList');el.innerHTML='';missions.forEach(m=>{let v=Math.min(m[2],m[4](S)),done=S.done.includes(m[0]),d=document.createElement('div');d.style.margin='9px 0';d.innerHTML=`<b>${m[1]}</b><span style="float:left;color:#ffd166">${done?'انجام شد':v+'/'+m[2]}</span><div class="progress"><i style="width:${v/m[2]*100}%"></i></div><div class="row"><span class="muted">جایزه ${m[3]} سکه</span><button ${done||v<m[2]?'disabled':''}>دریافت جایزه</button></div>`;d.querySelector('button').onclick=()=>{if(!done&&v>=m[2]){S.done.push(m[0]);S.coins+=m[3];render();say('جایزه دریافت شد!');saveSilent()}};el.appendChild(d)})}
+try{let old=JSON.parse(localStorage.getItem('farmaneShahrV3'));if(old&&Array.isArray(old.plots))S={...S,...old}}catch(e){}
+render();
+</script></body></html>
